@@ -1,0 +1,58 @@
+name: MySQL 8.0 SQL OJT validation
+
+on:
+  push:
+    paths:
+      - "SQL-OJT/**"
+      - ".github/workflows/mysql-validation.yml"
+  pull_request:
+    paths:
+      - "SQL-OJT/**"
+      - ".github/workflows/mysql-validation.yml"
+  workflow_dispatch:
+
+jobs:
+  validate-sql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install MySQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mysql-client
+
+      - name: Wait for MySQL
+        run: |
+          for attempt in {1..30}; do
+            if mysqladmin ping -h 127.0.0.1 -uroot -proot --silent; then
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Create database and tables
+        run: mysql -h 127.0.0.1 -uroot -proot < SQL-OJT/01_database_setup.sql
+
+      - name: Insert assessment sample data
+        run: mysql -h 127.0.0.1 -uroot -proot < SQL-OJT/02_sample_data.sql
+
+      - name: Run validation checks
+        run: mysql --show-warnings -h 127.0.0.1 -uroot -proot < SQL-OJT/04_validation_checks.sql
+
+      - name: Execute all 25 assessment solutions
+        run: mysql --show-warnings -h 127.0.0.1 -uroot -proot < SQL-OJT/03_practical_solutions.sql
