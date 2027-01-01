@@ -1,14 +1,15 @@
 # SQL OJT Practical Assessment
 
-A MySQL 8.0 practical project based on a 25-question SQL assessment (100 marks). It demonstrates relational database setup, sample data creation, aggregate functions, grouping, filtering grouped results, aliases, joins, CASE expressions, and business reporting.
+A MySQL 8.0 learning project based on a 25-question practical assessment worth 100 marks. The assessment covers aggregate functions, GROUP BY, HAVING, WHERE, aliases and practical business reports.
 
-## Repository contents
+## Repository structure
 
 ```text
 SQL-OJT/
 ├── 01_database_setup.sql
 ├── 02_sample_data.sql
 ├── 03_practical_solutions.sql
+├── 04_validation_checks.sql
 ├── README.md
 └── screenshots/
     └── .gitkeep
@@ -19,67 +20,63 @@ SQL-OJT/
 - MySQL Server 8.0 or compatible
 - MySQL Workbench (recommended)
 
-## Run the project
+## Run order
 
-Run the scripts in this order in MySQL Workbench:
+Run each script in MySQL Workbench, in this order:
 
-1. Open and execute `01_database_setup.sql` to create the database and five tables.
-2. Execute `02_sample_data.sql` to insert the sample records.
-3. Execute `03_practical_solutions.sql` to run the numbered solutions for all 25 assessment questions.
+1. `01_database_setup.sql` — creates database `sql_ojt_assessment` and five related tables.
+2. `02_sample_data.sql` — inserts the assessment dataset.
+3. `04_validation_checks.sql` — checks row counts, repeated groups, foreign-key consistency, sales arithmetic and threshold coverage.
+4. `03_practical_solutions.sql` — executes the 25 numbered assessment solutions.
 
-Select the full script and use the lightning-bolt Execute button. Confirm that the active schema is `sql_ojt_assessment`.
+Select the full script and click the lightning-bolt Execute button. Confirm that the active schema is `sql_ojt_assessment`.
+
+> **Data warning:** The sample-data script deletes existing rows from these five project tables before inserting its sample dataset. Do not run it against a database containing data you need to preserve.
 
 ## Database schema
 
-| Table | Purpose | Primary key |
+| Table | Columns | Primary key |
 |---|---|---|
-| departments | Department master data | department_id |
-| employees | Employee details and salaries | emp_id |
-| products | Product catalogue and stock | product_id |
-| customers | Customer details | customer_id |
-| sales | Customer product transactions | sale_id |
+| departments | department_id, department_name | department_id |
+| employees | emp_id, emp_name, department_id, salary, city | emp_id |
+| products | product_id, product_name, category, price, stock | product_id |
+| customers | customer_id, customer_name, city | customer_id |
+| sales | sale_id, product_id, customer_id, quantity, total_amount, sale_date | sale_id |
 
 Foreign keys:
-- employees.department_id references departments.department_id
-- sales.product_id references products.product_id
-- sales.customer_id references customers.customer_id
+- `employees.department_id` references `departments.department_id`
+- `sales.product_id` references `products.product_id`
+- `sales.customer_id` references `customers.customer_id`
 
 ## Sample data
 
-The sample-data script inserts:
-- 3 departments
-- 12 employees
-- 10 products
-- 10 customers
-- 15 sales transactions
+The provided dataset contains 3 departments, 12 employees, 10 products, 10 customers and 15 sales. It repeats departments, cities, categories and customer IDs. It includes Electronics products, varied salaries and prices, and sales amounts that meet and fail the assessment thresholds.
 
-The records intentionally repeat departments, cities, product categories, and customer IDs across sales so the assessment's GROUP BY and HAVING queries return useful results. Sales amounts are consistent with product price multiplied by quantity.
+Every sample sale amount is calculated as product price multiplied by quantity. The dataset includes transactions above and at/below Rs. 500 for the Q20 filter, product categories with more than three products for Q13, and customer cities with more than two customers for Q14.
 
 ## Assessment coverage
 
-| Section | Questions | Concepts |
+| Section | Questions | Topics |
 |---|---:|---|
 | A | 1–5 | SUM, AVG, COUNT, MAX, MIN |
 | B | 6–10 | GROUP BY and aggregate reports |
 | C | 11–15 | HAVING |
-| D | 16–20 | WHERE, HAVING, aliases |
-| E | 21–25 | Joins, business reports, CASE |
+| D | 16–20 | WHERE, HAVING and aliases |
+| E | 21–25 | Joins, business reports and CASE |
 
-## Notes
+All 25 questions are numbered in `03_practical_solutions.sql` to match the supplied assessment.
 
-- Currency amounts are represented in INR (₹) as described in the assessment.
-- The scripts use explicit primary and foreign key constraints.
-- The sample-data script deletes existing rows from these five project tables before inserting its sample records. Do not run it against a database containing data you need to preserve.
-- Query outputs should be verified in MySQL Workbench. Screenshots can be added to the `screenshots/` folder after execution; no execution screenshots are included until captured from a real MySQL run.
+## Validation and evidence
+
+`04_validation_checks.sql` contains supplementary checks. These verify minimum record counts, groups, foreign-key relationships, sales arithmetic and assessment threshold coverage.
+
+The `screenshots/` folder is reserved for genuine MySQL Workbench screenshots captured after running the scripts. No screenshots or successful local execution are claimed by this repository until those steps have actually been performed.
 
 ## Learning outcomes
 
-- Create relational tables and enforce referential integrity.
-- Insert and query related records.
-- Distinguish row filtering with WHERE from group filtering with HAVING.
+- Create relational tables with primary and foreign keys.
+- Insert and validate related sample records.
 - Use aggregate functions and GROUP BY.
-- Join tables to produce customer and department reports.
-- Use CASE to classify employees by salary.
-
----
-Prepared as an SQL OJT practical learning project.
+- Distinguish WHERE row filtering from HAVING group filtering.
+- Join related tables to prepare customer and department reports.
+- Use CASE expressions to classify data.
