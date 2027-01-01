@@ -70,7 +70,7 @@ All 25 questions are numbered in `03_practical_solutions.sql` to match the suppl
 
 `04_validation_checks.sql` contains supplementary checks. These verify minimum record counts, groups, foreign-key relationships, sales arithmetic and assessment threshold coverage.
 
-The `screenshots/` folder is reserved for genuine MySQL Workbench screenshots captured after running the scripts. No screenshots or successful local execution are claimed by this repository until those steps have actually been performed.
+The `screenshots/` folder contains a `README.md` checklist with the exact evidence to capture and suggested filenames. Add genuine MySQL Workbench screenshots to this folder after running the scripts locally. GitHub Actions success is automated MySQL 8.0 execution evidence; it is not a local Workbench screenshot or proof of local execution.
 
 ## Learning outcomes
 
